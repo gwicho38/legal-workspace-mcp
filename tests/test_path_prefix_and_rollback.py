@@ -11,6 +11,7 @@
    other server (and every new server's start-up) waits on it.
 """
 
+import os
 import asyncio
 import json
 import sqlite3
@@ -47,7 +48,7 @@ def index(tmp_path, workspace):
 def test_search_path_prefix_keeps_results_in_folder(index, workspace):
     hits = index.search("indemnification escrow", max_results=3, path_prefix="forms")
     assert hits, "the form must be found"
-    assert all(h.chunk.file_path.startswith(str(workspace / "forms") + "/") for h in hits)
+    assert all(h.chunk.file_path.startswith(str(workspace / "forms") + os.sep) for h in hits)
 
 
 def test_path_prefix_absolute_and_trailing_slash(index, workspace):
@@ -72,7 +73,7 @@ def test_path_prefix_wildcards_are_literal(index, workspace):
 
 def test_no_prefix_searches_everything(index):
     hits = index.search("indemnification escrow", max_results=10)
-    assert any("/holon/" in h.chunk.file_path for h in hits)
+    assert any(f"{os.sep}holon{os.sep}" in h.chunk.file_path for h in hits)
 
 
 def test_failed_insert_releases_the_lock(index, workspace, monkeypatch):

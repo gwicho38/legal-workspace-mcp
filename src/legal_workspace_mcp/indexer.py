@@ -277,7 +277,7 @@ class DocumentIndex:
         result = []
         for row in rows:
             try:
-                result.append(str(Path(row[0]).relative_to(workspace)))
+                result.append(Path(row[0]).relative_to(workspace).as_posix())
             except ValueError:
                 result.append(row[0])
         return result
@@ -303,7 +303,7 @@ class DocumentIndex:
         page = []
         for row in rows:
             try:
-                page.append(str(Path(row[0]).relative_to(workspace)))
+                page.append(Path(row[0]).relative_to(workspace).as_posix())
             except ValueError:
                 page.append(row[0])
         return total, page
@@ -475,7 +475,9 @@ class DocumentIndex:
                 logger.info("Removed %s from index", file_path.name)
 
     def _prefix_filter(self, path_prefix: Optional[str]) -> Optional[str]:
-        """Absolute folder prefix ending in "/" for a relative or absolute path.
+        """Absolute folder prefix ending in the OS separator, for a relative or absolute path.
+
+        Indexed paths use the OS separator ("\\" on Windows), so the prefix must too.
 
         Symlinks are not resolved: indexed paths keep the symlink names the
         workspace walk saw.
@@ -485,7 +487,7 @@ class DocumentIndex:
         p = Path(path_prefix.strip()).expanduser()
         if not p.is_absolute():
             p = self.config.resolved_path / p
-        return os.path.normpath(str(p)).rstrip("/") + "/"
+        return os.path.normpath(str(p)).rstrip("/\\") + os.sep
 
     def search(self, query: str, max_results: Optional[int] = None,
                path_prefix: Optional[str] = None) -> list[SearchResult]:

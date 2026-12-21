@@ -43,6 +43,7 @@ def test_env_var_overrides_index_path(tmp_path, workspace, monkeypatch):
 
 def test_override_expands_user_home(workspace, monkeypatch, tmp_path):
     monkeypatch.setenv("HOME", str(tmp_path))
+    monkeypatch.setenv("USERPROFILE", str(tmp_path))  # expanduser reads this on Windows
     monkeypatch.setenv(INDEX_PATH_ENV_VAR, "~/idx/index.db")
     config = load_config(str(workspace))
     assert config.index_path == (tmp_path / "idx" / "index.db").resolve()

@@ -320,7 +320,7 @@ async def workspace_search(params: SearchInput) -> str:
 
     for r in results:
         try:
-            rel_path = str(Path(r.chunk.file_path).relative_to(workspace))
+            rel_path = Path(r.chunk.file_path).relative_to(workspace).as_posix()
         except ValueError:
             rel_path = r.chunk.file_path
 
